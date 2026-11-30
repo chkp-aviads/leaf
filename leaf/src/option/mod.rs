@@ -228,6 +228,31 @@ lazy_static! {
         get_env_var_or("NETSTACK_UDP_UPLINK_CHANNEL_SIZE", 256)
     };
 
+    /// Depth, in packets, of the TUN -> TCP channel of the smoltcp netstack.
+    pub static ref NETSTACK_TCP_UPLINK_CHANNEL_SIZE: usize = {
+        get_env_var_or("NETSTACK_TCP_UPLINK_CHANNEL_SIZE", 256)
+    };
+
+    /// Per-flow TCP buffer of the smoltcp TUN netstack, in bytes. Each flow
+    /// allocates four of these (socket rx/tx and the stream's rx/tx rings).
+    /// Chosen by measurement; see the TUN netstack commit and
+    /// leaf/examples/tun_netstack_bench. Clamped to 4 KiB..1 MiB.
+    pub static ref NETSTACK_TCP_BUFFER_SIZE: usize = {
+        get_env_var_or("NETSTACK_TCP_BUFFER_SIZE", 64 * 1024)
+    };
+
+    /// Live TCP sockets in the TUN netstack beyond which a new SYN is
+    /// answered with RST. Clamped to 16..4096.
+    pub static ref NETSTACK_MAX_TCP_SOCKETS: usize = {
+        get_env_var_or("NETSTACK_MAX_TCP_SOCKETS", 128)
+    };
+
+    /// Milliseconds a TUN netstack TCP socket is kept in TIME-WAIT before its
+    /// buffers are freed. 0 frees it on entry; at most smoltcp's own 10 s.
+    pub static ref NETSTACK_TCP_TIME_WAIT_MS: u64 = {
+        get_env_var_or("NETSTACK_TCP_TIME_WAIT_MS", 0)
+    };
+
     pub static ref UDP_UPLINK_CHANNEL_SIZE: usize = {
         get_env_var_or("UDP_UPLINK_CHANNEL_SIZE", 256)
     };

@@ -425,13 +425,29 @@ fn new_smoltcp(
     fakedns: Option<Arc<FakeDns>>,
     tun: tun::AsyncDevice,
 ) -> Result<Runner> {
+    // Clamped rather than rejected: a bad override should not take the tunnel
+    // down. Every flow costs up to four buffers, so the product is the bound.
+    let tcp_buffer = (*option::NETSTACK_TCP_BUFFER_SIZE).clamp(4 << 10, 1 << 20);
+    let max_tcp = (*option::NETSTACK_MAX_TCP_SOCKETS).clamp(16, 4096);
+    let time_wait_ms = (*option::NETSTACK_TCP_TIME_WAIT_MS).min(10_000);
+    info!(
+        "tun netstack: {} KiB TCP buffers, at most {} TCP sockets ({} MiB of buffers), TIME-WAIT {} ms",
+        tcp_buffer >> 10,
+        max_tcp,
+        (4 * tcp_buffer * max_tcp) >> 20,
+        time_wait_ms
+    );
     let (stack, runner, udp_socket, tcp_listener) = smoltcp::StackBuilder::default()
         .enable_tcp(true)
         .enable_udp(true)
         .enable_icmp(true)
         .stack_buffer_size(*crate::option::NETSTACK_OUTPUT_CHANNEL_SIZE)
         .udp_buffer_size(*crate::option::NETSTACK_UDP_UPLINK_CHANNEL_SIZE)
-        .tcp_buffer_size(*crate::option::NETSTACK_UDP_UPLINK_CHANNEL_SIZE)
+        .tcp_buffer_size(*crate::option::NETSTACK_TCP_UPLINK_CHANNEL_SIZE)
+        .tcp_recv_buffer_size(tcp_buffer as u32)
+        .tcp_send_buffer_size(tcp_buffer as u32)
+        .tcp_max_sockets(max_tcp)
+        .tcp_time_wait(Some(std::time::Duration::from_millis(time_wait_ms)))
         .build()
         .map_err(|e| anyhow!("stack build failed: {}", e))?;
 

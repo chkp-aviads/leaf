@@ -27,8 +27,8 @@
 import Foundation
 import PackageDescription
 
-let version = "1.1.0"
-let checksum = "7a90466c0306606a2de56fe686890a745912141ee5dbf5ea09651cdbd268eb56"
+let version = "1.1.1"
+let checksum = "998c5a804224a354b225b37fd231fcf6548f0a6e5f526449f02773f55e82539d"
 
 let useLocalBinary = ProcessInfo.processInfo.environment["LEAF_LOCAL_XCFRAMEWORK"] != nil
 

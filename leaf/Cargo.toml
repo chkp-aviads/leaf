@@ -320,10 +320,10 @@ notify = { version = "6", optional = true }
 tun = { version = "0.7", features = ["async"], optional = true  }
 netstack-lwip = { git = "https://github.com/eycorsican/netstack-lwip", rev = "4943435", optional = true }
 wg-netstack = { path = "../wg-netstack", optional = true }
-# Registry release, not a git branch. This was pinned to an unmerged PR branch
-# ("pr-16-initialize-unfilled"), which is neither reproducible -- a branch can be
-# force-pushed -- nor a sound thing to ship a security product on.
-netstack-smoltcp = { version = "0.2.4", optional = true }
+# Our fork: upstream v0.2.5 plus an optional TCP socket cap and TIME-WAIT
+# limit (tag v0.2.6). Pinned by rev, not a branch, so a force-push can't
+# change what we ship.
+netstack-smoltcp = { git = "https://github.com/chkp-aviads/netstack-smoltcp", rev = "9987b0ec3691fb4957bdbc68934811ea42d678ac", optional = true }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 ipconfig = "0.3"
@@ -344,6 +344,12 @@ wg-netstack = { path = "../wg-netstack", features = ["test-harness"] }
 rcgen = "0.13"
 sha2 = "0.10"
 tokio = { version = "1", features = ["fs", "sync", "io-util", "net", "time", "rt", "rt-multi-thread"] }
+# tun_netstack_bench's device side; both already in the tree via wg-netstack.
+tokio-smoltcp = { version = "0.6", default-features = false, features = ["proto-ipv4", "proto-ipv6"] }
+
+[[example]]
+name = "tun_netstack_bench"
+required-features = ["config-json", "inbound-tun", "netstack-smoltcp", "outbound-socks"]
 
 [build-dependencies]
 cc = "1.2"
